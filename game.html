@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Challenge</title>
+    <style>
+        :root {
+            --primary-color: #563D7C;
+            --secondary-color: #E9967A;
+            --accent-color: #DEB887;
+            --text-color: #333;
+            --nav-bg: rgba(86, 61, 124, 0.95);
+            --correct-color: #4CAF50;
+            --wrong-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #563D7C, #E9967A);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .nav-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            z-index: 1000;
+            padding: 1rem 0;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-list {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: var(--secondary-color);
+        }
+
+        .content {
+            padding: 120px 20px 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .category-btn {
+            padding: 1.5rem;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--secondary-color);
+        }
+
+        .difficulty-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .difficulty-btn {
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-btn.easy {
+            background: #4CAF50;
+        }
+
+        .difficulty-btn.medium {
+            background: #FF9800;
+        }
+
+        .difficulty-btn.hard {
+            background: #f44336;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.2);
+        }
+
+        .question-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #question-text {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            line-height: 1.4;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(10px);
+        }
+
+        .option-btn.correct {
+            background: var(--correct-color);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-color);
+            color: white;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        #timer {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        #progress, #score {
+            font-size: 1.2rem;
+        }
+
+        .end-game {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .end-game h2 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        .end-game p {
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+        }
+
+        .end-game button {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .end-game button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(233, 150, 122, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-container">
+        <ul class="nav-list">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li><a href="hobbies.html" class="nav-link">Hobbies</a></li>
+            <li><a href="discover.html" class="nav-link">Discover Duluth</a></li>
+            <li><a href="resume.html" class="nav-link">Resume</a></li>
+            <li><a href="career.html" class="nav-link">Career Interests</a></li>
+            <li><a href="game.html" class="nav-link active">Interactive Game</a></li>
+        </ul>
+    </nav>
+    <div class="content">
+        <h1>Ultimate Trivia Challenge</h1>
+        <div id="game-container" class="game-container">
+            <div class="category-selection">
+                <h2>Select a Category</h2>
+                <div class="category-grid">
+                    <!-- Categories will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/trivia.js"></script>
+    <script>
+        // Start the game by showing category selection
+        document.addEventListener('DOMContentLoaded', showCategorySelection);
+    </script>
+</body>
+</html>

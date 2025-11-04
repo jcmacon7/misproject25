@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Resume</title>
+    <style>
+        :root {
+            --primary-color: #563D7C;
+            --secondary-color: #E9967A;
+            --accent-color: #DEB887;
+            --text-color: #333;
+            --nav-bg: rgba(86, 61, 124, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #563D7C, #E9967A);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .nav-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            z-index: 1000;
+            padding: 1rem 0;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-list {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: var(--secondary-color);
+        }
+
+        .content {
+            padding: 120px 20px 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .resume-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-content {
+            margin-top: 1rem;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+
+        h2 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 1rem 0 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .degree {
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        .duration {
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+        }
+
+        .achievements {
+            list-style: none;
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .achievements li {
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .achievements li::before {
+            content: "▹";
+            position: absolute;
+            left: -1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .company-info {
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .experience-item, .project-item {
+            margin-bottom: 2rem;
+        }
+
+        .technologies {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-category h3 {
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        .skill-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .skill-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .skill-item:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .skill-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin: 0 0 2rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 150, 122, 0.3);
+            background: var(--accent-color);
+        }
+
+        .download-icon {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-container">
+        <ul class="nav-list">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li><a href="hobbies.html" class="nav-link">Hobbies</a></li>
+            <li><a href="discover.html" class="nav-link">Discover Duluth</a></li>
+            <li><a href="resume.html" class="nav-link active">Resume</a></li>
+            <li><a href="career.html" class="nav-link">Career Interests</a></li>
+            <li><a href="game.html" class="nav-link">Interactive Game</a></li>
+        </ul>
+    </nav>
+    <div class="content">
+        <h1>Professional Resume</h1>
+        <a href="files/Jillian Macon Resume.pdf" class="download-btn" download>
+            <i class="download-icon">📥</i> Download PDF Version
+        </a>
+        
+        <section class="resume-section">
+            <h2>Education</h2>
+            <div class="section-content">
+                <h3>University of Minnesota Duluth</h3>
+                <p class="degree">Bachelor of Business Administration in Marketing and Graphic Design</p>
+                <p class="duration">Expected Graduation: May 2025</p>
+                <p class="location">Duluth, MN</p>
+                <ul class="achievements">
+                    <li>Dean's List Scholar</li>
+                    <li>Marketing Analytics Association Member</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="resume-section">
+            <h2>Experience</h2>
+            <div class="section-content">
+                <div class="experience-item">
+                    <h3>Digital Media/Marketing Intern</h3>
+                    <p class="company-info">Minnesota Power • June 2024 - Present</p>
+                    <p class="location">Duluth, MN</p>
+                    <ul class="achievements">
+                        <li>Create and manage content for social media platforms, increasing engagement by 25%</li>
+                        <li>Design graphics and visual content for marketing campaigns using Adobe Creative Suite</li>
+                        <li>Assist in planning and executing marketing events and campaigns</li>
+                        <li>Analyze social media metrics and create comprehensive reports</li>
+                    </ul>
+                </div>
+                <div class="experience-item">
+                    <h3>Digital Marketing Specialist</h3>
+                    <p class="company-info">UMD Athletics • September 2023 - May 2024</p>
+                    <p class="location">Duluth, MN</p>
+                    <ul class="achievements">
+                        <li>Managed social media accounts for UMD Athletics</li>
+                        <li>Created engaging content for various athletic events</li>
+                        <li>Collaborated with team members on marketing strategies</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="resume-section">
+            <h2>Skills</h2>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3>Technical Skills</h3>
+                    <div class="skill-items">
+                        <div class="skill-item">Adobe Creative Suite</div>
+                        <div class="skill-item">Social Media Marketing</div>
+                        <div class="skill-item">Content Creation</div>
+                        <div class="skill-item">Microsoft Office</div>
+                        <div class="skill-item">Digital Marketing</div>
+                        <div class="skill-item">Graphic Design</div>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Soft Skills</h3>
+                    <div class="skill-items">
+                        <div class="skill-item">Project Management</div>
+                        <div class="skill-item">Team Collaboration</div>
+                        <div class="skill-item">Communication</div>
+                        <div class="skill-item">Problem Solving</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="resume-section">
+            <h2>Additional Experience & Leadership</h2>
+            <div class="section-content">
+                <div class="experience-item">
+                    <h3>Marketing Analytics Association</h3>
+                    <p class="company-info">Member • 2023 - Present</p>
+                    <ul class="achievements">
+                        <li>Participate in workshops and seminars on marketing analytics</li>
+                        <li>Collaborate with peers on marketing research projects</li>
+                    </ul>
+                </div>
+                <div class="experience-item">
+                    <h3>Volunteer Experience</h3>
+                    <p class="company-info">Marketing Coordinator • Local Non-profit Organization</p>
+                    <ul class="achievements">
+                        <li>Created marketing materials for community events</li>
+                        <li>Managed social media presence and engagement</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+                    <ul class="achievements">
+                        <li>Provide technical support to over 100 students and faculty members weekly</li>
+                        <li>Troubleshoot hardware and software issues across various platforms</li>
+                        <li>Created documentation for common technical issues, reducing repeat queries by 25%</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="resume-section">
+            <h2>Projects & Achievements</h2>
+            <div class="section-content">
+                <div class="project-item">
+                    <h3>Personal Portfolio Website</h3>
+                    <p>Designed and developed a responsive portfolio website showcasing academic and professional work</p>
+                    <p class="technologies">Technologies: HTML, CSS, JavaScript</p>
+                </div>
+                <div class="project-item">
+                    <h3>Database Management System</h3>
+                    <p>Created a comprehensive database system for a local business tracking inventory and sales</p>
+                    <p class="technologies">Technologies: SQL, Python, MySQL</p>
+                </div>
+                <h3 class="achievements-title">Awards & Certifications</h3>
+                <ul class="achievements">
+                    <li>Dean's List: Fall 2023, Spring 2024</li>
+                    <li>Web Development Fundamentals Certification - 2024</li>
+                    <li>First Place - UMD Hackathon 2024</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
