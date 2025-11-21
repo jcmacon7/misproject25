@@ -1,368 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Resume</title>
-    <style>
-        :root {
-            --primary-color: #563D7C;
-            --secondary-color: #E9967A;
-            --accent-color: #DEB887;
-            --text-color: #333;
-            --nav-bg: rgba(86, 61, 124, 0.95);
-        }
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Resume</title>
+	<style>
+		:root {
+			--primary-color: #563D7C;
+			--secondary-color: #E9967A;
+			--accent-color: #DEB887;
+			--text-color: #333;
+			--nav-bg: rgba(86, 61, 124, 0.95);
+		}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+	* { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #563D7C, #E9967A);
-            min-height: 100vh;
-            color: white;
-        }
+	/* awards list styling */
+	.awards-list { list-style: disc; margin-left: 1.25rem; color: #fff; }
+	.awards-list li { margin-bottom: 0.35rem; }
+	.awards-list .sub-list { list-style: circle; margin-left: 1rem; margin-top: 0.25rem; }
 
-        .nav-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: var(--nav-bg);
-            z-index: 1000;
-            padding: 1rem 0;
-            backdrop-filter: blur(8px);
-        }
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+			color: white;
+			min-height: 100vh;
+		}
 
-        .nav-list {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            list-style: none;
-            gap: 2rem;
-        }
+		.nav-container {
+			position: fixed; top: 0; left: 0; width: 100%;
+			background: var(--nav-bg); z-index: 1000; padding: 1rem 0;
+			-webkit-backdrop-filter: blur(8px);
+			backdrop-filter: blur(8px);
+		}
 
-        .nav-link {
-            color: white;
-            text-decoration: none;
-            font-size: 1.1rem;
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
-            transition: all 0.3s ease;
-        }
+		.nav-list { display:flex; justify-content:center; gap:2rem; list-style:none; align-items:center; }
+		.nav-link { color: white; text-decoration:none; padding:0.5rem 1rem; border-radius:25px; }
+		.nav-link:hover { background: var(--secondary-color); transform: translateY(-2px); }
+		.nav-link.active { background: var(--secondary-color); }
 
-        .nav-link:hover {
-            background: var(--secondary-color);
-            transform: translateY(-2px);
-        }
+		.content { max-width: 1000px; margin: 120px auto 40px; padding: 2rem; }
 
-        .nav-link.active {
-            background: var(--secondary-color);
-        }
+		.card {
+			background: rgba(255,255,255,0.06);
+			border-radius: 12px; padding: 1.5rem; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+			box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+		}
 
-        .content {
-            padding: 120px 20px 40px;
-            max-width: 900px;
-            margin: 0 auto;
-        }
+		.download-btn {
+			display: inline-block;
+			background: var(--secondary-color);
+			color: white;
+			padding: 0.75rem 1rem;
+			border-radius: 24px;
+			text-decoration: none;
+			font-weight: 600;
+		}
+		.download-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
 
-        .resume-section {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+		/* contact image inside the aside */
+		.contact-figure {
+			margin-top: 1rem;
+			text-align: center;
+		}
 
-        .section-content {
-            margin-top: 1rem;
-        }
+			/* when multiple contact figures stack, add a larger gap between them for clarity */
+			.contact-figure + .contact-figure { margin-top: 3.6rem; }
+			@media (max-width: 520px) {
+				/* slightly smaller but still noticeable gap on very small screens */
+				.contact-figure + .contact-figure { margin-top: 2rem; }
+			}
 
-        h1 {
-            text-align: center;
-            margin-bottom: 1rem;
-            font-size: 2.5rem;
-            color: var(--accent-color);
-        }
+		.contact-thumb {
+			width: 100%;
+			max-width: 240px;
+			height: auto;
+			border-radius: 8px;
+			border: 2px solid rgba(255,255,255,0.06);
+			box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+			display: block;
+			margin: 0 auto 0.5rem;
+			object-fit: cover;
+		}
 
-        h2 {
-            color: var(--accent-color);
-            margin-bottom: 1rem;
-            font-size: 1.8rem;
-            border-bottom: 2px solid var(--secondary-color);
-            padding-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+		.contact-caption {
+			font-size: 0.85rem;
+			color: #fff;
+			opacity: 0.9;
+			line-height: 1.2;
+		}
 
-        h3 {
-            color: var(--secondary-color);
-            margin: 1rem 0 0.5rem;
-            font-size: 1.3rem;
-        }
+		h1 { color: var(--accent-color); margin-bottom: 0.5rem; }
+		h2 { color: var(--secondary-color); margin-top: 1rem; margin-bottom: .5rem; }
+		p, li { color: #fff; opacity: 0.95; line-height:1.5; }
 
-        p {
-            line-height: 1.6;
-            margin-bottom: 0.5rem;
-        }
+		/* education lines: keep them non-bold and slightly larger than body text */
+		.edu-school {
+			font-weight: 700; /* bold */
+			color: #fff;
+			margin: 0.25rem 0;
+			font-size: 1rem;
+		}
 
-        .degree {
-            font-size: 1.1rem;
-            color: var(--accent-color);
-            margin-bottom: 0.3rem;
-        }
+		/* allow a normal bullet for specific lists (e.g., education details) */
+		.edu-list {
+			list-style: disc; /* show bullet */
+			margin-left: 1.25rem;
+			color: #fff;
+		}
 
-        .duration {
-            color: rgba(255, 255, 255, 0.8);
-            font-style: italic;
-        }
+		.two-col { display: grid; grid-template-columns: 1fr 320px; gap: 1.25rem; }
+		.meta { background: rgba(255,255,255,0.03); padding: 1rem; border-radius:8px; }
 
-        .achievements {
-            list-style: none;
-            margin: 1rem 0;
-            padding-left: 1.5rem;
-        }
+		ul { list-style: none; margin-left: 0.5rem; }
 
-        .achievements li {
-            margin-bottom: 0.5rem;
-            position: relative;
-        }
+		@media (max-width: 880px) {
+			.two-col { grid-template-columns: 1fr; }
+		}
 
-        .achievements li::before {
-            content: "▹";
-            position: absolute;
-            left: -1.5rem;
-            color: var(--secondary-color);
-        }
+		/* Fallback for browsers without backdrop-filter support */
+		@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+			.nav-container { background: rgba(86,61,124,0.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+			.card, .meta { background-color: rgba(0,0,0,0.32); }
+			.text-box { background-color: rgba(0,0,0,0.28); }
+		}
 
-        .company-info {
-            color: var(--accent-color);
-            font-size: 1.1rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .experience-item, .project-item {
-            margin-bottom: 2rem;
-        }
-
-        .technologies {
-            color: var(--secondary-color);
-            font-size: 0.9rem;
-            font-style: italic;
-        }
-
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-
-        .skill-category h3 {
-            margin-bottom: 1rem;
-            color: var(--accent-color);
-        }
-
-        .skill-items {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 1rem;
-        }
-
-        .skill-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 0.8rem;
-            border-radius: 8px;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .skill-item:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-
-        .skill-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 0.8rem;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.8rem 1.5rem;
-            background: var(--secondary-color);
-            color: white;
-            text-decoration: none;
-            border-radius: 25px;
-            margin: 0 0 2rem;
-            transition: all 0.3s ease;
-            font-weight: 500;
-            border: none;
-            cursor: pointer;
-        }
-
-        .download-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(233, 150, 122, 0.3);
-            background: var(--accent-color);
-        }
-
-        .download-icon {
-            font-size: 1.2rem;
-        }
-    </style>
+	</style>
 </head>
 <body>
-    <nav class="nav-container">
-        <ul class="nav-list">
-            <li><a href="index.html" class="nav-link">Home</a></li>
-            <li><a href="hobbies.html" class="nav-link">Hobbies</a></li>
-            <li><a href="discover.html" class="nav-link">Discover Duluth</a></li>
-            <li><a href="resume.html" class="nav-link active">Resume</a></li>
-            <li><a href="career.html" class="nav-link">Career Interests</a></li>
-            <li><a href="game.html" class="nav-link">Interactive Game</a></li>
-        </ul>
-    </nav>
-    <div class="content">
-        <h1>Professional Resume</h1>
-        <a href="files/Jillian Macon Resume.pdf" class="download-btn" download>
-            <i class="download-icon">📥</i> Download PDF Version
-        </a>
-        
-        <section class="resume-section">
-            <h2>Education</h2>
-            <div class="section-content">
-                <h3>University of Minnesota Duluth</h3>
-                <p class="degree">Bachelor of Business Administration in Marketing and Graphic Design</p>
-                <p class="duration">Expected Graduation: May 2025</p>
-                <p class="location">Duluth, MN</p>
-                <ul class="achievements">
-                    <li>Dean's List Scholar</li>
-                    <li>Marketing Analytics Association Member</li>
-                </ul>
-            </div>
-        </section>
+	<nav class="nav-container">
+		<ul class="nav-list">
+			<li><a class="nav-link" href="index.html">Home</a></li>
+			<li><a class="nav-link" href="hobbies.html">Hobbies</a></li>
+			<li><a class="nav-link" href="discover.html">Discover</a></li>
+			<li><a class="nav-link active" href="resume.html">Resume</a></li>
+			<li><a class="nav-link" href="career.html">Career Interests</a></li>
+			<li><a class="nav-link" href="game.html">Interactive Game</a></li>
+		</ul>
+	</nav>
 
-        <section class="resume-section">
-            <h2>Experience</h2>
-            <div class="section-content">
-                <div class="experience-item">
-                    <h3>Digital Media/Marketing Intern</h3>
-                    <p class="company-info">Minnesota Power • June 2024 - Present</p>
-                    <p class="location">Duluth, MN</p>
-                    <ul class="achievements">
-                        <li>Create and manage content for social media platforms, increasing engagement by 25%</li>
-                        <li>Design graphics and visual content for marketing campaigns using Adobe Creative Suite</li>
-                        <li>Assist in planning and executing marketing events and campaigns</li>
-                        <li>Analyze social media metrics and create comprehensive reports</li>
-                    </ul>
-                </div>
-                <div class="experience-item">
-                    <h3>Digital Marketing Specialist</h3>
-                    <p class="company-info">UMD Athletics • September 2023 - May 2024</p>
-                    <p class="location">Duluth, MN</p>
-                    <ul class="achievements">
-                        <li>Managed social media accounts for UMD Athletics</li>
-                        <li>Created engaging content for various athletic events</li>
-                        <li>Collaborated with team members on marketing strategies</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
+	<main class="content">
+		<div class="card">
+					<div class="two-col">
+						<section>
+							<h1>Jillian Macon</h1>
+							<p style="margin-bottom:1rem;">&nbsp;</p>
+							<p>
+								<a class="download-btn" href="files/jillianmaconresume.pdf" download="jillianmaconresume.pdf">Download Resume</a>
+							</p>
 
-        <section class="resume-section">
-            <h2>Skills</h2>
-            <div class="skills-grid">
-                <div class="skill-category">
-                    <h3>Technical Skills</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">Adobe Creative Suite</div>
-                        <div class="skill-item">Social Media Marketing</div>
-                        <div class="skill-item">Content Creation</div>
-                        <div class="skill-item">Microsoft Office</div>
-                        <div class="skill-item">Digital Marketing</div>
-                        <div class="skill-item">Graphic Design</div>
-                    </div>
-                </div>
-                <div class="skill-category">
-                    <h3>Soft Skills</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">Project Management</div>
-                        <div class="skill-item">Team Collaboration</div>
-                        <div class="skill-item">Communication</div>
-                        <div class="skill-item">Problem Solving</div>
-                    </div>
-                </div>
-            </div>
-        </section>
+							<h2>Experience</h2>
+							<div>
+								<h3>Student Worker - University of Minnesota Duluth Superior Dining Services</h3>
+								<p><em>September 2025-present</em></p>
+								<ul>
+									<li>• Prepare food to serve to students</li>
+									<li>• Clean and organize dishes</li>
+								</ul>
+							</div>
+							<div>
+								<h3>Customer Service Representative - Kwik Trip</h3>
+								<p><em>March 2023-present</em></p>
+								<ul>
+									<li>• Provide customer service including product assistance and cashiering</li>
+									<li>• Problem solve and shift priorities quickly</li>
+									<li>• Maintain a clean and inviting store</li>
+								</ul>
+							</div>
 
-        <section class="resume-section">
-            <h2>Additional Experience & Leadership</h2>
-            <div class="section-content">
-                <div class="experience-item">
-                    <h3>Marketing Analytics Association</h3>
-                    <p class="company-info">Member • 2023 - Present</p>
-                    <ul class="achievements">
-                        <li>Participate in workshops and seminars on marketing analytics</li>
-                        <li>Collaborate with peers on marketing research projects</li>
-                    </ul>
-                </div>
-                <div class="experience-item">
-                    <h3>Volunteer Experience</h3>
-                    <p class="company-info">Marketing Coordinator • Local Non-profit Organization</p>
-                    <ul class="achievements">
-                        <li>Created marketing materials for community events</li>
-                        <li>Managed social media presence and engagement</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-                    <ul class="achievements">
-                        <li>Provide technical support to over 100 students and faculty members weekly</li>
-                        <li>Troubleshoot hardware and software issues across various platforms</li>
-                        <li>Created documentation for common technical issues, reducing repeat queries by 25%</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
+							<h2>Education</h2>
+							<div>
+								<p class="edu-school">University of Minnesota Duluth - Management (May 2029)</p>
+							</div>
+							<div>
+								<p class="edu-school">Winona Senior High School - June 2025</p>
+								<ul class="edu-list">
+									<li>4.343 (weighted on a 4.0 scale); class rank #1</li>
+								</ul>
+							</div>
 
-        <section class="resume-section">
-            <h2>Projects & Achievements</h2>
-            <div class="section-content">
-                <div class="project-item">
-                    <h3>Personal Portfolio Website</h3>
-                    <p>Designed and developed a responsive portfolio website showcasing academic and professional work</p>
-                    <p class="technologies">Technologies: HTML, CSS, JavaScript</p>
-                </div>
-                <div class="project-item">
-                    <h3>Database Management System</h3>
-                    <p>Created a comprehensive database system for a local business tracking inventory and sales</p>
-                    <p class="technologies">Technologies: SQL, Python, MySQL</p>
-                </div>
-                <h3 class="achievements-title">Awards & Certifications</h3>
-                <ul class="achievements">
-                    <li>Dean's List: Fall 2023, Spring 2024</li>
-                    <li>Web Development Fundamentals Certification - 2024</li>
-                    <li>First Place - UMD Hackathon 2024</li>
-                </ul>
-            </div>
-        </section>
-    </div>
+							<h2>Scholarships & Awards</h2>
+							<ul class="awards-list">
+								<li>Winona Senior High School Certificate of Achievement - Highest Honors Graduate, 2025</li>
+								<li>Winona Senior High School Minnesota State High School League AAA Award, 2025</li>
+								<li>Minnesota Department of Education Minnesota Gold Bilingual Seal, 2025</li>
+								<li>National Polish American Sports Hall of Fame Stan Musial Scholarship, 2025</li>
+								<li>Winona Senior High School Class of 1974 WSHS Spirit Memorial Scholarship, 2025</li>
+								<li>Tom Blacklock Memorial Scholarship, 2025</li>
+								<li>PEO Sue Spaete Scholarship, 2025</li>
+								<li>Fueling Minnesota’s Bob Krogman MPM Memorial Scholarship, 2025</li>
+								<li>AP Scholar with Distinction, 2024-2025</li>
+								<li>Yale Book Award for outstanding high school junior scholar-citizen, 2024</li>
+								<li>Minnesota State History Day Competition, 2020
+									<ul class="sub-list">
+										<li>Ida B. Wells: Pioneer Journalist and Civil Rights Activist</li>
+									</ul>
+									</li>
+									<li>Minnesota State Science Fair Competition, 2019
+										<ul class="sub-list">
+											<li>A Causation of Varied Melt Rates in Ice Cream</li>
+											<li>Winner of Certificate of Excellence award for scientific research sponsored by the Graduate Women in Science Twin Cities chapter</li>
+										</ul>
+									</li>
+								</ul>
+						</section>
+
+				<aside class="meta">
+					<h3>Contact</h3>
+					<p>Email: macon015@d.umn.edu</p>
+					<p>Location: Duluth, MN</p>
+					<figure class="contact-figure">
+						<img src="images/graduation.jpg" alt="Graduation photo, Winona Senior High School June 2025" class="contact-thumb">
+						<figcaption class="contact-caption">Graduation from Winona Senior High School, June 2025</figcaption>
+					</figure>
+					<figure class="contact-figure">
+						<img src="images/kwiktrippic.jpg" alt="Jillian at Kwik Trip banquet" class="contact-thumb">
+						<figcaption class="contact-caption">At the 2025 Fueling Minnesota banquet to accept the Bob Krogman MPM Memorial Scholarship with Joe Zietlow, Kwik Trip's Industry and Trade Associate Manager</figcaption>
+					</figure>
+				</aside>
+			</div>
+		</div>
+	</main>
 </body>
 </html>
+

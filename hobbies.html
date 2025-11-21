@@ -34,6 +34,7 @@
             background: var(--nav-bg);
             z-index: 1000;
             padding: 1rem 0;
+            -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
         }
 
@@ -70,16 +71,19 @@
         }
 
         .hobby-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
+            /* stack the bottom text boxes vertically and make them stretch across the content area */
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
             padding: 2rem 0;
+            align-items: stretch;
         }
 
         .hobby-card {
             background: rgba(255, 255, 255, 0.1);
             border-radius: 15px;
             padding: 2rem;
+            -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
             transition: transform 0.3s ease;
         }
@@ -102,6 +106,118 @@
         p {
             line-height: 1.6;
         }
+        /* Two-column text boxes for hobbies page */
+        .text-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .text-box {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: white;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            transform: translateY(12px);
+            animation: enterUp 560ms cubic-bezier(.2,.9,.2,1) forwards;
+        }
+
+        @media (max-width: 760px) {
+            .text-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* entrance animation used for text-boxes */
+        @keyframes enterUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* stagger the two bottom text-box animations */
+        .hobby-grid .text-box:nth-of-type(1) { animation-delay: 80ms; }
+        .hobby-grid .text-box:nth-of-type(2) { animation-delay: 220ms; }
+        /* Photo row under text boxes */
+        .photo-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1.25rem 0 2rem;
+        }
+
+        .photo-thumb {
+            /* make frames smaller while remaining responsive */
+            flex: 1 1 260px;
+            max-width: 260px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 3px solid var(--secondary-color);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+            background: rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform .25s ease, box-shadow .35s ease, border-color .25s ease;
+        }
+
+        /* media box that enforces an aspect ratio for the image frame */
+        .photo-media {
+            width: 100%;
+            aspect-ratio: 3 / 4; /* width : height -> vertical rectangle */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-media img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform .35s ease;
+        }
+
+        /* hover / focus effects: subtle scale + glow */
+        .photo-thumb:hover,
+        .photo-thumb:focus-within {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.32), 0 0 18px rgba(233,150,122,0.18);
+            border-color: rgba(233,150,122,0.9);
+        }
+
+        .photo-thumb:hover .photo-media img,
+        .photo-thumb:focus-within .photo-media img {
+            transform: scale(1.04);
+        }
+
+        .photo-thumb figcaption {
+            padding: 0.5rem 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            background: transparent;
+        }
+
+        @media (max-width: 760px) {
+            .photo-thumb {
+                max-width: 100%;
+                flex-basis: 100%;
+            }
+            .photo-media {
+                aspect-ratio: 3 / 4;
+            }
+        }
+        /* Fallback for browsers lacking backdrop-filter support */
+        @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+            .nav-container { background: rgba(86,61,124,0.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+            .hobby-card, .photo-thumb, .text-box { background-color: rgba(0,0,0,0.32); }
+        }
     </style>
 </head>
 <body>
@@ -117,20 +233,65 @@
     </nav>
     <div class="content">
         <h1>My Hobbies & Interests</h1>
+
+        <div class="text-columns" aria-label="Hobbies descriptions">
+            <section class="text-box" aria-labelledby="outdoor-head">
+                <h2 id="outdoor-head">Outdoors & Water Activities</h2>
+                <p>I enjoy numerous outdoor activities such as hiking, paddleboarding, kayaking, biking, walking, rollerblading, and rock climbing. Both my hometown, Winona, Minnesota, and Duluth have many opportunities to explore natural beauties through these outdoor activities. Winona and Duluth are both bordered by beautiful bluffs and powerful water sources, with the Mississippi river in Winona and Lake Superior in Duluth. The bluffs provide many stunning hiking trails that always end in a gorgeous view of the surrounding area, and the lake and river provide refreshing places to swim, paddleboard, kayak, and go boating.</p>
+            </section>
+            <section class="text-box" aria-labelledby="parks-head">
+                <h2 id="parks-head">Parks & Travel</h2>
+                <p>I also enjoy visiting national and state parks. I have been to parks such as Glacier National Park, Everglades National Park, Grand Canyon National Park, Great Sand Dunes National Park, Whitewater State Park, and Devil’s Lake State Park. I hope to visit all of the US National Parks one day. This summer, I also had the opportunity to go to Ojcowski National Park, a national park in Poland. I like to go hiking, swimming, and sightseeing at these parks.</p>
+            </section>
+        </div>
+
+        <div class="photo-row" aria-label="Hobby photos">
+            <figure class="photo-thumb">
+                <div class="photo-media">
+                    <img src="images/ojcowski.jpg" alt="Ojcowski National Park landscape">
+                </div>
+                <figcaption>Exploring Ojcowski National Park in Poland</figcaption>
+            </figure>
+            <figure class="photo-thumb">
+                <div class="photo-media">
+                    <img src="images/sandboarding.jpg" alt="Sandboarding at the dunes">
+                </div>
+                <figcaption>Sandboarding at Great Sand Dunes National Park</figcaption>
+            </figure>
+            <figure class="photo-thumb">
+                <div class="photo-media">
+                    <img src="images/selfiewithsis.jpg" alt="Selfie with sister">
+                </div>
+                <figcaption>Having fun on a hike through the Garden of the Gods in Colorado with family and friends</figcaption>
+            </figure>
+            <figure class="photo-thumb">
+                <div class="photo-media">
+                    <img src="images/sugarloaf.jpg" alt="Sugarloaf Park or mountain view">
+                </div>
+                <figcaption>Climbing the Sugar Loaf hiking trail in Winona, MN with my younger sister</figcaption>
+            </figure>
+        </div>
+
         <div class="hobby-grid">
-            <div class="hobby-card">
-                <h2>Hobby 1</h2>
-                <p>Share details about your first hobby here. What do you love about it? How long have you been doing it?</p>
-            </div>
-            <div class="hobby-card">
-                <h2>Hobby 2</h2>
-                <p>Describe another hobby or interest. What skills have you developed through this activity?</p>
-            </div>
-            <div class="hobby-card">
-                <h2>Hobby 3</h2>
-                <p>Talk about another passion or interest. How does it contribute to your personal growth?</p>
-            </div>
+            <section class="text-box" aria-labelledby="dunes-head">
+                <h2 id="dunes-head">Riding Down the Dunes</h2>
+                <p>I have had a lot of fun exploring different parks around the world. Visiting these gorgeous areas have created some of my favorite memories. For example, I went to Great Sand Dunes National Park one summer, and my family got up early one morning, hiked out to the sand dunes, and got to ride down the sand dunes on sand boards and sleds. It was similar to snowboarding, and we had a lot of fun riding down all of the big dunes. We had to go early in the morning before the sun came out and heated the sand up too much. My family was scraped up and tired afterwards, but it was one of most fun and unique activities I have ever done, and I am so grateful I had the opportunity to do it.</p>
+            </section>
+            <section class="text-box" aria-labelledby="so-what-head">
+                <h2 id="so-what-head">So What?</h2>
+                <p>These activities are important to me because they allow me to explore different areas in the US and around the world that I otherwise would have no reason to visit. Some of my most memorable experiences occurred when I got to do different outdoor activities. I also think it is important to protect the natural beauty within our world, and organizations such as the National Parks Service need support from people to continue operating.</p>
+            </section>
         </div>
     </div>
 </body>
+    <script>
+        (function () {
+            document.addEventListener('click', function (e) {
+                const a = e.target.closest && e.target.closest('a[href$="game.html"]');
+                if (a) {
+                    try { sessionStorage.setItem('triviaPlayOnNavigate', 'true'); } catch (err) {}
+                }
+            }, true);
+        })();
+    </script>
 </html>

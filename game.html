@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trivia Challenge</title>
+    <audio id="backgroundMusic" loop>
+        <source src="audio/triviamusic.mp3" type="audio/mp3">
+        Your browser does not support the audio element.
+    </audio>
     <style>
         :root {
             --primary-color: #563D7C;
@@ -36,6 +40,7 @@
             background: var(--nav-bg);
             z-index: 1000;
             padding: 1rem 0;
+            -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
         }
 
@@ -77,6 +82,7 @@
             border-radius: 15px;
             padding: 2rem;
             margin-top: 2rem;
+            -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
         }
 
@@ -133,6 +139,13 @@
             background: #4CAF50;
         }
 
+        /* Fallback for browsers that don't support backdrop-filter */
+        @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+            .nav-container { background: rgba(86,61,124,0.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+            .game-container, .category-btn, .category-grid { background-color: rgba(0,0,0,0.32); }
+            .text-box { background-color: rgba(0,0,0,0.28); }
+        }
+
         .difficulty-btn.medium {
             background: #FF9800;
         }
@@ -149,19 +162,24 @@
         .question-container {
             max-width: 800px;
             margin: 0 auto;
+            position: relative;
         }
 
         #question-text {
             font-size: 1.4rem;
             margin-bottom: 2rem;
             line-height: 1.4;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .option-btn {
             display: block;
             width: 100%;
             padding: 1rem;
-            margin: 0.5rem 0;
+            margin: 0.8rem 0;
             font-size: 1.1rem;
             background: rgba(255, 255, 255, 0.1);
             border: 2px solid rgba(255, 255, 255, 0.2);
@@ -169,6 +187,55 @@
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feedback-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            z-index: 1000;
+            animation: fadeInOut 2s ease;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -60%); }
+            15% { opacity: 1; transform: translate(-50%, -50%); }
+            85% { opacity: 1; transform: translate(-50%, -50%); }
+            100% { opacity: 0; transform: translate(-50%, -40%); }
+        }
+
+        .category-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .difficulty-info {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .back-btn {
+            margin-top: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .option-btn:hover:not([disabled]) {
@@ -237,6 +304,30 @@
             transform: translateY(-3px);
             box-shadow: 0 5px 15px rgba(233, 150, 122, 0.3);
         }
+
+        /* Audio controls */
+        .audio-controls {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .audio-btn {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .audio-btn:hover { filter: brightness(1.15); }
+
+        .volume-range {
+            width: 180px;
+        }
     </style>
 </head>
 <body>
@@ -252,6 +343,13 @@
     </nav>
     <div class="content">
         <h1>Ultimate Trivia Challenge</h1>
+        <!-- Audio controls placed between heading and category selection as requested -->
+        <div class="audio-controls" aria-label="Background music controls">
+            <button id="audioMute" class="audio-btn" aria-pressed="false">Unmuted</button>
+            <label for="volumeRange" style="font-size:0.9rem;opacity:0.9;">Volume</label>
+            <input id="volumeRange" class="volume-range" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Volume">
+        </div>
+
         <div id="game-container" class="game-container">
             <div class="category-selection">
                 <h2>Select a Category</h2>
@@ -262,10 +360,94 @@
         </div>
     </div>
 
-    <script src="js/trivia.js"></script>
+    <script src="js/movies.js"></script>
+    <!-- Load a validated trivia dataset before the game engine -->
+    <script src="js/trivia_canonical.js"></script>
+    <!-- Trivia engine (defensive) -->
+    <script src="js/trivia_clean.js"></script>
     <script>
-        // Start the game by showing category selection
-        document.addEventListener('DOMContentLoaded', showCategorySelection);
+        // Audio control initialization
+        function initAudioControls() {
+            const audio = document.getElementById('backgroundMusic');
+            const muteBtn = document.getElementById('audioMute');
+            const volumeRange = document.getElementById('volumeRange');
+
+            // If a previous page set a flag indicating the user clicked a link to this page,
+            // try to start playback immediately. This uses sessionStorage so the navigation
+            // click (a user gesture) can allow autoplay in some browsers.
+            try {
+                const playOnNav = sessionStorage.getItem('triviaPlayOnNavigate');
+                if (playOnNav === 'true') {
+                    // Attempt to play; if blocked we'll still allow gesture-based start later.
+                    audio.play().catch(() => {});
+                    sessionStorage.removeItem('triviaPlayOnNavigate');
+                }
+            } catch (e) {
+                console.warn('Could not read sessionStorage for autoplay flag', e);
+            }
+
+            // Load saved settings
+            const savedVolume = localStorage.getItem('triviaVolume');
+            const savedMuted = localStorage.getItem('triviaMuted');
+            if (savedVolume !== null) {
+                audio.volume = parseFloat(savedVolume);
+                volumeRange.value = audio.volume;
+            } else {
+                audio.volume = 0.6;
+                volumeRange.value = 0.6;
+            }
+            if (savedMuted === 'true') {
+                audio.muted = true;
+                muteBtn.textContent = 'Muted';
+                muteBtn.setAttribute('aria-pressed','true');
+            } else {
+                audio.muted = false;
+                muteBtn.textContent = 'Unmuted';
+                muteBtn.setAttribute('aria-pressed','false');
+            }
+
+            // No play/pause controls — audio will loop and start on first user gesture.
+
+            muteBtn.addEventListener('click', () => {
+                audio.muted = !audio.muted;
+                localStorage.setItem('triviaMuted', audio.muted ? 'true' : 'false');
+                muteBtn.textContent = audio.muted ? 'Muted' : 'Unmuted';
+                muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
+            });
+
+            volumeRange.addEventListener('input', (e) => {
+                const vol = parseFloat(e.target.value);
+                audio.volume = vol;
+                localStorage.setItem('triviaVolume', vol.toString());
+                if (audio.muted && vol > 0) {
+                    audio.muted = false;
+                    muteBtn.textContent = 'Unmuted';
+                    muteBtn.setAttribute('aria-pressed','false');
+                    localStorage.setItem('triviaMuted', 'false');
+                }
+            });
+
+            // Attempt to play on first user interaction if autoplay was blocked.
+            function gesturePlay() {
+                // only try if paused
+                if (audio.paused) {
+                    audio.play().then(() => updatePlayState()).catch(() => updatePlayState());
+                } else {
+                    updatePlayState();
+                }
+            }
+
+            document.addEventListener('click', function onFirstGesture() {
+                gesturePlay();
+                document.removeEventListener('click', onFirstGesture);
+            }, { once: true });
+        }
+
+        // Start the game and audio controls on DOM ready
+        document.addEventListener('DOMContentLoaded', function () {
+            try { initAudioControls(); } catch (e) { console.error('Audio init failed', e); }
+            showCategorySelection();
+        });
     </script>
 </body>
 </html>
