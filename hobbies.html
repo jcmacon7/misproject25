@@ -239,6 +239,27 @@
                 <h2 id="outdoor-head">Outdoors & Water Activities</h2>
                 <p>I enjoy numerous outdoor activities such as hiking, paddleboarding, kayaking, biking, walking, rollerblading, and rock climbing. Both my hometown, Winona, Minnesota, and Duluth have many opportunities to explore natural beauties through these outdoor activities. Winona and Duluth are both bordered by beautiful bluffs and powerful water sources, with the Mississippi river in Winona and Lake Superior in Duluth. The bluffs provide many stunning hiking trails that always end in a gorgeous view of the surrounding area, and the lake and river provide refreshing places to swim, paddleboard, kayak, and go boating.</p>
             </section>
+
+        <!-- Small diagnostic helper for media on this page. Click the button to open the panel. -->
+        <style>
+            #hobbyMediaToggle { position: fixed; left: 14px; bottom: 14px; z-index: 2000; background: var(--secondary-color); color:#fff; border:none; padding:0.4rem 0.6rem; border-radius:8px; cursor:pointer; }
+            #hobbyMediaPanel { position: fixed; left: 14px; bottom: 64px; z-index:2000; width:320px; max-height:40vh; overflow:auto; background: rgba(0,0,0,0.72); color:#fff; border-radius:8px; padding:0.5rem; display:none; }
+        </style>
+        <div id="hobbyMediaPanel" aria-hidden="true"><strong>Hobby media</strong><div id="hobbyMediaList"></div></div>
+        <button id="hobbyMediaToggle">Media Check</button>
+        <script>
+            (function(){
+                const btn = document.getElementById('hobbyMediaToggle');
+                const panel = document.getElementById('hobbyMediaPanel');
+                const list = document.getElementById('hobbyMediaList');
+                btn.addEventListener('click', ()=>{ panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; panel.setAttribute('aria-hidden', panel.style.display !== 'block'); if(panel.style.display === 'block') runChecks(); });
+
+                function resolveUrl(src){ try { return new URL(src, location.href).href; } catch(e){ return src; } }
+                async function probe(url){ try { const r = await fetch(url, { method:'HEAD' }); return r.status; } catch(e){ return 'ERR'; } }
+
+                async function runChecks(){ list.innerHTML=''; const imgs = Array.from(document.querySelectorAll('img')); for(const img of imgs){ const src = img.getAttribute('src') || img.src; const abs = resolveUrl(src); const status = await probe(abs); const row = document.createElement('div'); row.style.padding='6px 0'; row.innerHTML = `<div style="font-size:0.9rem;"><strong>${status}</strong> <a href="${abs}" target="_blank" style="color:#DEB887">${abs}</a></div>`; list.appendChild(row); } }
+            })();
+        </script>
             <section class="text-box" aria-labelledby="parks-head">
                 <h2 id="parks-head">Parks & Travel</h2>
                 <p>I also enjoy visiting national and state parks. I have been to parks such as Glacier National Park, Everglades National Park, Grand Canyon National Park, Great Sand Dunes National Park, Whitewater State Park, and Devil’s Lake State Park. I hope to visit all of the US National Parks one day. This summer, I also had the opportunity to go to Ojcowski National Park, a national park in Poland. I like to go hiking, swimming, and sightseeing at these parks.</p>
@@ -248,25 +269,25 @@
         <div class="photo-row" aria-label="Hobby photos">
             <figure class="photo-thumb">
                 <div class="photo-media">
-                    <img src="images/ojcowski.jpg" alt="Ojcowski National Park landscape">
+                    <img src="./images/ojcowski.jpg" alt="Ojcowski National Park landscape">
                 </div>
                 <figcaption>Exploring Ojcowski National Park in Poland</figcaption>
             </figure>
             <figure class="photo-thumb">
                 <div class="photo-media">
-                    <img src="images/sandboarding.jpg" alt="Sandboarding at the dunes">
+                    <img src="./images/sandboarding.jpg" alt="Sandboarding at the dunes">
                 </div>
                 <figcaption>Sandboarding at Great Sand Dunes National Park</figcaption>
             </figure>
             <figure class="photo-thumb">
                 <div class="photo-media">
-                    <img src="images/selfiewithsis.jpg" alt="Selfie with sister">
+                    <img src="./images/selfiewithsis.jpg" alt="Selfie with sister">
                 </div>
                 <figcaption>Having fun on a hike through the Garden of the Gods in Colorado with family and friends</figcaption>
             </figure>
             <figure class="photo-thumb">
                 <div class="photo-media">
-                    <img src="images/sugarloaf.jpg" alt="Sugarloaf Park or mountain view">
+                    <img src="./images/sugarloaf.jpg" alt="Sugarloaf Park or mountain view">
                 </div>
                 <figcaption>Climbing the Sugar Loaf hiking trail in Winona, MN with my younger sister</figcaption>
             </figure>

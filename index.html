@@ -599,7 +599,7 @@
                 <div class="about-item">
                     <h3 class="subheading">Hiking</h3>
                     <div class="thumb-wrap">
-                        <img src="images/devil'slake.jpg" alt="Devil's Lake" class="thumb-image">
+                        <img src="images/devilslake.jpg" alt="Devil's Lake" class="thumb-image">
                         <div class="text-box">I enjoy numerous outdoor activities, including hiking. Hiking provides a way to exercise while enjoying the great outdoors and spending time with friends or family. I like to find different trails in Minnesota and Wisconsin to hike. Some of my favorite hiking trails include the Holzinger trails in Winona, MN, Grandad's Bluff in La Crosse, WI, Congdon Park in Duluth, MN, and the trails at Devil's Lake State Park in WI.</div>
                     </div>
                 </div>
@@ -625,6 +625,128 @@
                     try { sessionStorage.setItem('triviaPlayOnNavigate', 'true'); } catch (err) {}
                 }
             }, true);
+        })();
+    </script>
+    <!-- Diagnostic media logger + visible panel: logs resolved media URLs, tries alternate paths, and shows results in a debug panel -->
+    <style>
+        /* Diagnostic panel styles injected here for convenience */
+        #mediaDebugToggle {
+            position: fixed; right: 14px; bottom: 14px; z-index: 2000;
+            background: #563D7C; color: #fff; border: none; padding: 0.5rem 0.75rem; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+        #mediaDebugPanel {
+            position: fixed; right: 14px; bottom: 64px; z-index: 2000;
+            width: 360px; max-width: calc(100% - 32px); max-height: 50vh; overflow: auto;
+            background: rgba(0,0,0,0.72); color: #fff; border: 1px solid rgba(86,61,124,0.6);
+            border-radius: 10px; padding: 0.5rem; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+        }
+        #mediaDebugPanel h4 { margin: 0 0 0.5rem 0; color: #DEB887; font-size: 1rem; }
+        .mediaRow { display:flex; gap:8px; align-items:center; padding:0.35rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .mediaRow .status { width: 70px; flex: 0 0 70px; font-weight:700; }
+        .mediaRow .url { flex:1; word-break: break-all; opacity:0.92; }
+        .media-actions { margin-left:8px; display:flex; gap:6px; }
+        .media-actions button { background:transparent; border:1px solid rgba(255,255,255,0.08); color:#fff; padding:4px 6px; border-radius:6px; cursor:pointer; }
+    </style>
+    <div id="mediaDebugPanel" aria-hidden="true">
+        <h4>Media Diagnostics</h4>
+        <div id="mediaDebugList"></div>
+    </div>
+    <button id="mediaDebugToggle" title="Toggle media diagnostics">Media Diagnostics</button>
+    <script>
+        (function(){
+            function resolveUrl(src){ try { return new URL(src, location.href).href; } catch(e) { return src || ''; } }
+
+            function tryHead(url){
+                return fetch(url, { method: 'HEAD' }).then(res => ({ ok: res.ok, status: res.status })).catch(err => { throw err; });
+            }
+
+            function checkUrlWithFallback(url){
+                return tryHead(url).catch(err => {
+                    // HEAD may be blocked by CORS — try a GET no-cors as best-effort (won't reveal status)
+                    return fetch(url, { method: 'GET', mode: 'no-cors' }).then(() => ({ ok: true, status: 0 })).catch(err2 => { throw err2; });
+                });
+            }
+
+            function alternativesFor(url){
+                const u = url.split('/').pop() || '';
+                const dir = url.substring(0, url.lastIndexOf('/') + 1);
+                const alts = [];
+                if (!u) return alts;
+                // if filename contains apostrophe, try without it
+                if (u.includes("'")) alts.push(dir + u.replace(/'/g, ''));
+                // try common extension variations
+                const m = u.match(/(.+)\.(jpg|jpeg|png|mp4)$/i);
+                if (m) {
+                    const base = m[1]; const ext = m[2].toLowerCase();
+                    const exts = ext === 'jpg' || ext === 'jpeg' ? ['jpg','jpeg','png'] : [ext];
+                    exts.forEach(e => alts.push(dir + base + '.' + e));
+                }
+                // try moving between 'video' and 'videos' for video files
+                if (/\/videos\//i.test(url)) alts.push(url.replace('/videos/','/video/'));
+                else if (/\/video\//i.test(url)) alts.push(url.replace('/video/','/videos/'));
+                return alts.filter((v,i,arr)=> v && arr.indexOf(v)===i);
+            }
+
+            function makeRow(item){
+                const row = document.createElement('div'); row.className='mediaRow';
+                const status = document.createElement('div'); status.className='status'; status.textContent = item.ok ? (item.status===0?'OK':'OK') : (item.status||'ERR');
+                if (!item.ok) status.style.color = '#E9967A'; else status.style.color = '#7CFC7C';
+                const urlEl = document.createElement('div'); urlEl.className='url'; urlEl.textContent = item.url;
+                const actions = document.createElement('div'); actions.className='media-actions';
+                const openBtn = document.createElement('button'); openBtn.textContent='Open'; openBtn.addEventListener('click', ()=> window.open(item.url,'_blank'));
+                const copyBtn = document.createElement('button'); copyBtn.textContent='Copy'; copyBtn.addEventListener('click', ()=> navigator.clipboard && navigator.clipboard.writeText(item.url));
+                actions.appendChild(openBtn); actions.appendChild(copyBtn);
+                row.appendChild(status); row.appendChild(urlEl); row.appendChild(actions);
+                return row;
+            }
+
+            document.addEventListener('DOMContentLoaded', function(){
+                const panel = document.getElementById('mediaDebugPanel');
+                const list = document.getElementById('mediaDebugList');
+                const toggle = document.getElementById('mediaDebugToggle');
+                toggle.addEventListener('click', ()=>{ const visible = panel.style.display !== 'block'; panel.style.display = visible ? 'block' : 'none'; panel.setAttribute('aria-hidden', !visible); });
+
+                const nodes = Array.from(document.querySelectorAll('img, video, source'));
+                // function to process each media element
+                async function processNode(node){
+                    const tag = node.tagName.toLowerCase();
+                    let raw = node.getAttribute('src') || node.src || '';
+                    if (tag === 'source' && node.src) raw = node.src;
+                    const abs = resolveUrl(raw || '');
+                    const item = { url: abs, ok: false, status: null };
+                    try {
+                        const res = await checkUrlWithFallback(abs);
+                        item.ok = !!res.ok;
+                        item.status = res.status || 0;
+                    } catch (err) {
+                        item.ok = false; item.status = 'ERR';
+                    }
+                    list.appendChild(makeRow(item));
+                    if (!item.ok){
+                        // try alternatives
+                        const alt = alternativesFor(abs);
+                        for (const a of alt){
+                            const aItem = { url: a, ok: false, status: null };
+                            try { const r = await checkUrlWithFallback(a); aItem.ok = !!r.ok; aItem.status = r.status || 0; } catch(err){ aItem.ok=false; aItem.status='ERR'; }
+                            const row = makeRow(aItem);
+                            row.style.paddingLeft = '18px'; row.style.opacity = 0.9;
+                            list.appendChild(row);
+                            if (aItem.ok) break; // stop after first successful alternative
+                        }
+                    }
+                }
+
+                // clear and run
+                list.innerHTML = '';
+                for (const node of nodes) { processNode(node); }
+
+                // keep the original console helper
+                window.mediaDiagnostic = function(){ toggle.click(); };
+
+                console.log('[media-check] visible diagnostics initialized — click the "Media Diagnostics" button (bottom-right) to view results.');
+            });
         })();
     </script>
 </html>
